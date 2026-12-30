@@ -48,3 +48,10 @@ test('what is not a calendar is said in words', async t => {
   const w = await web(t, (q, s) => { const n = Number(q.url.slice(1)); if (n) { s.writeHead(n); s.end('secret'); } else s.end('<html>Sign in</html>'); }, { 'gone.example.test': null });
   await assert.rejects(w.get('https://cal.example.test/page'), code('not-ical')); await assert.rejects(w.get('https://cal.example.test/404'), code('gone')); await assert.rejects(w.get('https://cal.example.test/403'), code('gone')); await assert.rejects(w.get('https://cal.example.test/500'), code('status')); await assert.rejects(w.get('https://gone.example.test/a'), code('unknown-host')); await assert.rejects(w.get('http://cal.example.test/a'), code('refused'));
 });
+test('a zipped answer is read, as Apple sends it unasked; one that unzips too big or is damaged is refused', async t => {
+  const zlib = require('node:zlib'), bomb = zlib.gzipSync(Buffer.alloc(5e6, 'a')); assert.ok(bomb.length < 50000);
+  const answers = { '/gzip': ['gzip', zlib.gzipSync(ICS)], '/GZIP': ['GZIP', zlib.gzipSync(ICS)], '/deflate': ['deflate', zlib.deflateSync(ICS)], '/br': ['br', zlib.brotliCompressSync(ICS)], '/plain': ['identity', Buffer.from(ICS)], '/bomb': ['gzip', bomb], '/cut': ['gzip', zlib.gzipSync(ICS).subarray(0, 20)], '/odd': ['zstd', Buffer.from(ICS)] };
+  const w = await web(t, (q, s) => { const [how, bytes] = answers[q.url]; s.writeHead(200, { 'Content-Encoding': how }); s.end(bytes); });
+  for (const p of ['gzip', 'GZIP', 'deflate', 'br', 'plain']) assert.equal(await w.get(`https://cal.example.test/${p}`), ICS, p);
+  await assert.rejects(w.get('https://cal.example.test/bomb', { maxBytes: 50000 }), code('too-big')); for (const p of ['cut', 'odd']) await assert.rejects(w.get(`https://cal.example.test/${p}`), code('broken'), p);
+});

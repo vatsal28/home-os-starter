@@ -6,13 +6,25 @@
    - each redirect is checked again in the same way, three at most
    - the size and the time have a limit
    Errors say what went wrong in words that never contain the link. */
-const https = require('node:https'), dns = require('node:dns'), net = require('node:net');
+const https = require('node:https'), dns = require('node:dns'), net = require('node:net'), zlib = require('node:zlib');
 const { isPublic } = require('../addresses');
 const { calendarUrl } = require('../settings');
 
 const MAX_BYTES = 10 * 1024 * 1024, MAX_MS = 20000, MAX_REDIRECTS = 3;
 const problem = (code, message) => Object.assign(new Error(message), { code });
 const REFUSED = () => problem('refused', 'That link points to a private address, so it was not opened.');
+
+// Apple zips a calendar even when it is asked not to. The limit counts for what comes out
+// too: a small file can unzip into an enormous one.
+const UNZIP = { gzip: zlib.gunzip, 'x-gzip': zlib.gunzip, deflate: zlib.inflate, br: zlib.brotliDecompress };
+function unpack(bytes, encoding, maxBytes) {
+  const how = String(encoding || 'identity').trim().toLowerCase();
+  if (how === 'identity' || !bytes.length) return Promise.resolve(bytes);
+  if (!Object.hasOwn(UNZIP, how)) return Promise.reject(problem('broken', 'The calendar came in a form Home OS can’t read.'));
+  return new Promise((done, no) => UNZIP[how](bytes, { maxOutputLength: maxBytes }, (e, out) => {
+    if (e) no(e.code === 'ERR_BUFFER_TOO_LARGE' ? problem('too-big', 'The calendar is too big to read.') : problem('broken', 'The calendar came in damaged. Try again.')); else done(out);
+  }));
+}
 
 const lookupAll = host => dns.promises.lookup(host, { all: true, verbatim: true });
 
@@ -41,7 +53,7 @@ function ask(url, to, { request, left, maxBytes }) {
       if (Number(res.headers['content-length']) > maxBytes) { stop(problem('too-big', 'The calendar is too big to read.')); return; }
       const parts = []; let size = 0;
       res.on('data', c => { size += c.length; if (size > maxBytes) { stop(problem('too-big', 'The calendar is too big to read.')); return; } parts.push(c); });
-      res.on('end', () => { clearTimeout(timer); done({ text: Buffer.concat(parts).toString('utf8') }); });
+      res.on('end', () => { clearTimeout(timer); unpack(Buffer.concat(parts), res.headers['content-encoding'], maxBytes).then(b => done({ text: b.toString('utf8') }), no); });
       res.on('error', () => stop(problem('broken', 'The connection to the calendar broke off.')));
     });
     const timer = setTimeout(() => stop(problem('slow', 'The calendar took too long to answer.')), Math.max(1, left()));
