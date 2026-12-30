@@ -1,0 +1,13 @@
+{
+  "people": [
+    { "name": "Maya", "color": "green" },
+    { "name": "Theo", "color": "pink" }
+  ],
+  "place": { "city": "Lisbon", "latitude": 38.72, "longitude": -9.14, "timeZone": "Europe/Lisbon", "locale": "en-GB" },
+  "food": { "avoid": ["fish"], "without": ["mushrooms"] },
+  "tiles": { "water": true, "supplement": true, "walks": false },
+  "theme": "auto",
+  "contact": "",
+  "network": { "allowed": [] },
+  "calendars": []
+}

@@ -1,0 +1,19 @@
+{
+  "name": "home-os-starter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A calm household app for one or two adults: today, to-dos, meals, recipes, shopping and pantry. Runs on your own computer.",
+  "license": "MIT",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning scripts/start.js",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.js",
+    "setup": "node --disable-warning=ExperimentalWarning scripts/setup.js",
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",
+    "restore": "node --disable-warning=ExperimentalWarning scripts/restore.js",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.js"
+  },
+  "dependencies": {
+    "ical.js": "2.2.1"
+  }
+}
