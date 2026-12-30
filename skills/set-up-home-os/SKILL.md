@@ -69,7 +69,7 @@ npm test
 
 All tests must pass. If one fails, stop, and say which one.
 
-Offer a look first: `npm run demo` shows a made-up family at http://127.0.0.1:4647. Another port for the demo is `npm run demo -- --port 4657`. Stop it afterwards, and check that the address no longer answers.
+Offer a look first: `npm run demo` shows a made-up family at http://127.0.0.1:4647. Another port for the demo is `npm run demo -- --port 4657`. Stop it afterwards with `npm run stop -- demo`.
 
 ## Step 3: Make it theirs
 

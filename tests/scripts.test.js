@@ -54,3 +54,9 @@ test('stop notices when a service brings the app back', async t => {
   const a = await run(t, 'start', { home, args, until: /Data folder/ }), stopping = run(t, 'stop', { home }); await a.end; await run(t, 'start', { home, args, until: /Data folder/ });
   const s = await stopping; assert.equal(s.code, 3, s.out()); assert.match(s.out(), /started again by itself/);
 });
+test('stop -- demo ends only the demo', async t => {
+  const home = folder(t), [port, demo] = [await freePort(), await freePort()]; await run(t, 'setup', { home, args: [write(home, 'home.json', SETTINGS)] });
+  await run(t, 'start', { home, args: ['--port', String(port)], until: /Data folder/ }); const d = await run(t, 'demo', { home, args: ['--port', String(demo)], until: /Stop it with/ });
+  const s = await run(t, 'stop', { home, args: ['demo'] }); assert.equal(s.code, 0, s.out()); assert.match(s.out(), /The demo has stopped/); await d.end;
+  assert.equal((await fetch(`http://127.0.0.1:${port}/api/health`)).status, 200); assert.match((await run(t, 'stop', { home, args: ['demo'] })).out(), /The demo is not running/); assert.equal((await run(t, 'stop', { home, args: ['all'] })).code, 1);
+});
