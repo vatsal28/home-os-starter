@@ -8,6 +8,23 @@ It shows today at a glance: the next event, tonight's dinner, water and suppleme
 
 It is made to be changed. Give this folder to a coding agent, tell it about your home, and ask for what you miss. `AGENTS.md` tells the agent how to do that safely.
 
+## Give this to your agent
+
+Paste this into Claude Code, Codex, Antigravity, Cursor or any agent that can run commands on your computer. A normal chat in the browser can't do it.
+
+```
+Set up Home OS on this computer for my home.
+
+Get https://github.com/vatsal28/home-os-starter, read skills/set-up-home-os/SKILL.md
+in full, and follow it.
+
+I'm not technical. Tell me in one simple line what you're doing at each step. Before you
+ask me for any permission, tell me why you need it. Answer my questions as we go. Never
+ask me to paste a password or a calendar link into this chat.
+```
+
+It installs the app, asks who lives there, connects what you want, and then changes one thing the way you like it. Prefer to do it by hand? Read on.
+
 ## Look at it first
 
 You need Node 22.13 or newer from [nodejs.org](https://nodejs.org).

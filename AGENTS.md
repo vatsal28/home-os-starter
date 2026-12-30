@@ -2,6 +2,8 @@
 
 A household uses this every day. Keep it calm, keep it working, keep it private.
 
+**Not set up on this computer yet?** Follow `skills/set-up-home-os/SKILL.md` first. This file is for changing the app after that.
+
 ## First
 
 1. Read `README.md` for what it is, and this file to the end.
