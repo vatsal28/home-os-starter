@@ -2,11 +2,15 @@
 
 A calm household app for one or two adults. It runs on your own computer, and you open it on your phones and on a tablet in the kitchen.
 
+![Home OS with a made-up family, on a kitchen tablet and on a phone: the next event, tonight's dinner, water and the to-do list.](docs/images/look.webp)
+
 By Vatsal Mishra. MIT licence. It is shared as it is.
 
 It shows today at a glance: the next event, tonight's dinner, water and supplements, and what there is to do. Behind that are Meals, Recipes, Shopping and Pantry.
 
 It is made to be changed. Give this folder to a coding agent, tell it about your home, and ask for what you miss. `AGENTS.md` tells the agent how to do that safely.
+
+![Two phones with a made-up family. Between them the request: I'd like a circle on Today for watering the plants. The second phone has it.](docs/images/change.webp)
 
 ## Give this to your agent
 
