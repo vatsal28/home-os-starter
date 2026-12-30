@@ -1,10 +1,10 @@
 'use strict';
-// npm start. HOME_OS_DATA, HOME_OS_HOST and HOME_OS_PORT change where the data is and where it listens.
+// npm start. HOME_OS_DATA, HOME_OS_HOST and HOME_OS_PORT (or --port 4650) change where the data is and where it listens.
 const { createApp } = require('../server/app');
-const port = Number(process.env.HOME_OS_PORT || 4646);
+let port;
 
 (async () => {
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw Object.assign(new Error('HOME_OS_PORT must be a number from 1 to 65535.'), { code: 'PORT' });
+  port = require('./port')('HOME_OS_PORT', 4646);
   const app = createApp({ host: process.env.HOME_OS_HOST || '127.0.0.1', port });
   const url = await app.start();
   console.log(app.settings.ready ? `Home OS is running at ${url}` : `Home OS is running. Set it up at ${url}/setup`);

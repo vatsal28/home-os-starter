@@ -92,7 +92,7 @@ First add a contact address in Home settings. The services of Google, Apple and 
 Everything is in one folder: `.home-os` in your home folder, or where `HOME_OS_DATA` points. It holds settings, lists, recipes, the log, the notification keys and the backups.
 
 - Home OS makes one backup a day and keeps 14. They are in `backups` inside that folder.
-- `npm run backup` makes today's copy now.
+- `npm run backup` makes a copy now, with the time in its name. The last 14 of those are kept too.
 - `npm run restore` shows the copies. `npm run restore -- 2026-12-03` puts one back. Stop Home OS first.
 - `npm run restore -- before` undoes the last restore.
 
@@ -131,7 +131,8 @@ Ask your agent, or use what your system has: a systemd user service on Linux, a 
 | Variable | What it does | Without it |
 | --- | --- | --- |
 | `HOME_OS_DATA` | The data folder | `.home-os` in your home folder |
-| `HOME_OS_PORT` | The port | 4646, the demo 4647 |
+| `HOME_OS_PORT` | The port. `npm start -- --port 4650` does the same. | 4646 |
+| `HOME_OS_DEMO_PORT` | The port of the demo. `npm run demo -- --port 4657` does the same. | 4647 |
 | `HOME_OS_HOST` | The address it listens on, for a home network address | 127.0.0.1 |
 
 ## Tests

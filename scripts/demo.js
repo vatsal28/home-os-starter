@@ -7,9 +7,11 @@ const { defaultDir, inside } = require('../server/dataFolder');
 const { madeUp } = require('../server/weatherKeep');
 const demo = require('../server/demoHome');
 const Household = require('../public/household');
-const dir = path.resolve(process.env.HOME_OS_DEMO_DATA || path.join(os.homedir(), '.home-os-demo')), mark = path.join(dir, 'this-is-the-demo'), port = Number(process.env.HOME_OS_PORT || 4647);
+const dir = path.resolve(process.env.HOME_OS_DEMO_DATA || path.join(os.homedir(), '.home-os-demo')), mark = path.join(dir, 'this-is-the-demo');
+let port; // its own variable, so that it runs next to a real home on any port
 
 (async () => {
+  port = require('./port')('HOME_OS_DEMO_PORT', 4647);
   if (inside(dir, defaultDir()) || inside(defaultDir(), dir)) throw new Error('The demo needs a folder of its own, apart from your data folder.');
   // Only ever throws away a folder that an earlier demo made.
   if (fs.existsSync(dir) && fs.readdirSync(dir).length && !fs.existsSync(mark)) throw new Error(`${dir} has something else in it, so the demo left it alone. Set HOME_OS_DEMO_DATA to another folder.`);
@@ -24,4 +26,4 @@ const dir = path.resolve(process.env.HOME_OS_DEMO_DATA || path.join(os.homedir()
   console.log(`The demo is running at ${url}\nEverything in it is made up. Stop it with Ctrl+C.`);
   const stop = () => app.stop().then(() => process.exit(0), () => process.exit(1));
   process.on('SIGINT', stop); process.on('SIGTERM', stop);
-})().catch(e => { console.error(e.code === 'EADDRINUSE' ? `Port ${port} is already in use. Set HOME_OS_PORT to another number.` : e.message); process.exit(1); });
+})().catch(e => { console.error(e.code === 'EADDRINUSE' ? `Port ${port} is already in use. Set HOME_OS_DEMO_PORT to another number.` : e.message); process.exit(1); });

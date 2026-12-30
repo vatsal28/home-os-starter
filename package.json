@@ -7,6 +7,7 @@
   "engines": { "node": ">=22.13" },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning scripts/start.js",
+    "stop": "node --disable-warning=ExperimentalWarning scripts/stop.js",
     "demo": "node --disable-warning=ExperimentalWarning scripts/demo.js",
     "setup": "node --disable-warning=ExperimentalWarning scripts/setup.js",
     "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js",

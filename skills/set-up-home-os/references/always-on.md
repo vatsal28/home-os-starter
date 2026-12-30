@@ -1,6 +1,8 @@
 # Start Home OS with the computer
 
-Use full paths. `FOLDER` is the project folder and `NODE` is what `command -v node` prints (`(Get-Command node).Source` on Windows). If you chose another port, set `HOME_OS_PORT` in the same place. Ask before you add anything, and say how to take it away.
+Use full paths. `FOLDER` is the project folder and `NODE` is what `command -v node` prints (`(Get-Command node).Source` on Windows). For another port, add `--port 4650` after `scripts/start.js` in the file or task. Ask before you add anything, and say how to take it away.
+
+If `NODE` has a version number in its path, it comes from a tool such as nvm or fnm. Tell them: when that version is removed, Home OS no longer starts until the path here is changed.
 
 The computer must not sleep. Ask them to switch that off in the power settings. On a laptop, closing the lid usually puts it to sleep.
 
@@ -30,7 +32,7 @@ systemctl --user status home-os
 
 It starts when they log in. To start it without a login, `loginctl enable-linger` is needed once. Some systems ask for a password for that, which they type themselves.
 
-- Stop: `systemctl --user stop home-os`. Start: the same with `start`.
+- Stop: `systemctl --user stop home-os`. Start again after a change: `systemctl --user restart home-os`.
 - Take it away: `systemctl --user disable --now home-os`, then delete the file.
 - What went wrong: `journalctl --user -u home-os -n 30`
 
@@ -76,5 +78,6 @@ Start-ScheduledTask -TaskName 'Home OS'
 
 It starts when they log in.
 
-- Stop: `Stop-ScheduledTask -TaskName 'Home OS'`. If the address still answers, end the `node.exe` that listens on the port: `Get-NetTCPConnection -LocalPort 4646 -State Listen` shows which one.
+- Stop: `npm.cmd run stop` in the project folder. `Stop-ScheduledTask` ends only the task and leaves the app running.
+- Start again: `Start-ScheduledTask -TaskName 'Home OS'`. After a change, do both.
 - Take it away: `Unregister-ScheduledTask -TaskName 'Home OS'`

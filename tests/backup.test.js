@@ -26,3 +26,9 @@ test('everything comes back, and back again', async t => {
   restore(a.folder, 'before'); b = await app(t, { data: a.folder.dir, settings: null }); assert.deepEqual(shopping(b), ['Eggs', 'Milk']); assert.equal(b.recipes.find({}, b.lists.view()).total, 7); assert.equal(b.settings.value.theme, 'dark'); await b.stop();
   restore(a.folder, 'before'); b = await app(t, { data: a.folder.dir, settings: null }); assert.deepEqual(shopping(b), ['Milk'], 'before can be undone too');
 });
+test('a copy made by hand never replaces another one, and each kind keeps its own fourteen', async t => {
+  const a = await app(t); add(a, 'Milk'); const day = list(a.folder)[0]; backup(a.folder, { day: `${day}-0900`, again: true, recipes: a.recipes }); add(a, 'Eggs'); backup(a.folder, { day: `${day}-0901`, again: true, recipes: a.recipes });
+  assert.deepEqual(list(a.folder), [day, `${day}-0900`, `${day}-0901`]); for (let i = 10; i < 30; i++) backup(a.folder, { day: `${day}-12${i}`, again: true, recipes: a.recipes });
+  assert.equal(list(a.folder).filter(n => n.length > 10).length, KEEP); assert.ok(list(a.folder).includes(day), 'the daily copy is not pushed out');
+  await a.stop(); restore(a.folder, `${day}-1229`); const b = await app(t, { data: a.folder.dir, settings: null }); assert.deepEqual(shopping(b), ['Eggs', 'Milk']); assert.throws(() => backup(a.folder, { day: `${day}-9` }), /day like/);
+});

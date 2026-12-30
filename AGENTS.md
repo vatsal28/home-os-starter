@@ -59,11 +59,13 @@ The styles are loaded in the order of `index.html`, and later files adjust earli
 
 1. `npm test`. Add a test for what you changed. The tests in `tests` need no network and no browser.
 2. Look at it in the demo, at 390 and 1024 pixels wide, light and dark.
-3. Restart Home OS. Open pages offer the update by themselves, and the kitchen screen takes it when it is quiet. You never have to raise a version number.
+3. Restart Home OS with `npm run stop`. A service on Linux or a Mac brings it back by itself with the change. Otherwise start it again. Open pages offer the update by themselves, and the kitchen screen takes it when it is quiet. You never have to raise a version number.
 
 New files in `public` are kept for offline use by themselves. Add a new script to `index.html`, and load rules that both the page and the server use the way `public/habitRules.js` does.
 
-A new setting goes into `check()` in `server/settings.js` with a default, into `shared()` if pages need it, onto `public/settings.js` and into `home.example.json`.
+A new setting goes into `check()` in `server/settings.js` with a default, into `shared()` if pages need it, into the defaults of `public/household.js`, onto `public/settings.js` and into `home.example.json`. A test in `tests/settings.test.js` lists every default and needs the new one. That it fails first is right.
+
+Something that belongs to the home and not to one person, such as a daily tick that either of them can make, is saved in `server/lists.js` as a small change with its own name. If it can still be open today, the line "All done for today" in `public/tiles.js` must wait for it.
 
 If a change makes older data unreadable, write the step that brings it over, and test it with old data. The version of a file is `schema` in the routine settings and `user_version` in `recipes.sqlite`.
 
@@ -77,7 +79,7 @@ node qa/run.js today          one suite
 ONLY="Undo" node qa/run.js    the checks with that word in their name
 ```
 
-They start their own app with a made-up family on port 5311 and stop it at the end. `QA_PORT` changes the port. `node qa/clean-machine.js` copies the app into an empty folder with an empty home and tries everything from setup to restart.
+All of them together take more than ten minutes, so run the ones you touched first. They start their own app with a made-up family on port 5311 and stop it at the end. `QA_PORT` changes the port. `node qa/clean-machine.js` copies the app into an empty folder with an empty home and tries everything from setup to restart.
 
 ## Reading more
 

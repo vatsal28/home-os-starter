@@ -1,5 +1,7 @@
 # Phones and the kitchen screen
 
+Say first what it takes, because most people expect to type in an address: "It needs a free app called Tailscale, on this computer and on every phone, and an account for it. Also at home on your own Wi-Fi. It takes about ten minutes for the first phone."
+
 Home OS has no login, so it must never be on the open internet. [Tailscale](https://tailscale.com) makes a private network of their own devices. It also gives the secure address that the home screen app and notifications need. It has a free plan for personal use: they check what it covers on its [pricing page](https://tailscale.com/pricing).
 
 ## The computer

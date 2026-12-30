@@ -5,7 +5,7 @@
 const playwright = require('playwright'), assert = require('node:assert/strict'), path = require('node:path'), fs = require('node:fs'), os = require('node:os');
 const { spawn } = require('node:child_process');
 const PORT = '5316', O = `http://127.0.0.1:${PORT}`, home = fs.mkdtempSync(path.join(os.tmpdir(), 'home-os-look-')), out = process.env.QA_OUT; if (out) fs.mkdirSync(out, { recursive: true });
-const app = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'scripts/demo.js'], { cwd: path.join(__dirname, '..'), stdio: 'inherit', env: { ...process.env, HOME: home, USERPROFILE: home, HOME_OS_PORT: PORT } });
+const app = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'scripts/demo.js'], { cwd: path.join(__dirname, '..'), stdio: 'inherit', env: { ...process.env, HOME: home, USERPROFILE: home, HOME_OS_DEMO_PORT: PORT } });
 let pass = 0, fail = 0;
 (async () => {
   for (let i = 0; ; i++) { if (await fetch(`${O}/api/health`).then(r => r.ok, () => false)) break; if (i > 60) throw new Error('the demo did not start'); await new Promise(r => setTimeout(r, 500)); }

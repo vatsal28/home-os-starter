@@ -1,10 +1,10 @@
 'use strict';
 /* One copy a day of everything in the data folder, the last 14 kept, in backups/ in the
-   same folder. That helps against mistakes and a damaged file, not against a broken disk:
+   same folder. A copy made by hand has its time in its name and never replaces another one. That helps against mistakes and a damaged file, not against a broken disk:
    for that, copy the data folder somewhere else as well. */
 const fs = require('node:fs'), path = require('node:path');
 const { ensureDir, own, writeAtomic } = require('./files');
-const KEEP = 14, NAME = /^\d{4}-\d{2}-\d{2}$/;
+const KEEP = 14, NAME = /^\d{4}-\d{2}-\d{2}(?:-\d{4})?$/, byHand = name => name.length > 10;
 // Everything worth keeping. The recipes are copied by the database itself.
 const FILES = ['settings.json', 'state.json', 'shopping-ticks.json', 'push.json', 'routine/routine-config.json', 'routine/routine-events.jsonl'];
 const RECIPES = 'recipes.sqlite';
@@ -21,7 +21,7 @@ function copyInto(folder, to, recipes) {
   const db = path.join(to, RECIPES);
   if (recipes) recipes.copyTo(db); else if (fs.existsSync(folder.recipes)) { fs.copyFileSync(folder.recipes, db); own(db, 0o600); }
 }
-/* Makes the copy of `day` unless it is there. It is built under another name and moved
+/* Makes the copy of `day` (2026-12-03, by hand 2026-12-03-1830) unless it is there. It is built under another name and moved
    into place, so a copy that broke off half way is never taken for a whole one. */
 function backup(folder, { day, recipes = null, again = false }) {
   const to = path.join(folder.backups, day);
@@ -34,7 +34,7 @@ function backup(folder, { day, recipes = null, again = false }) {
   writeAtomic(path.join(tmp, 'complete'), `${new Date().toISOString()}\n`);
   fs.rmSync(to, { recursive: true, force: true });
   fs.renameSync(tmp, to);
-  for (const old of list(folder).slice(0, -KEEP)) fs.rmSync(path.join(folder.backups, old), { recursive: true, force: true });
+  for (const old of list(folder).filter(n => byHand(n) === byHand(day)).slice(0, -KEEP)) fs.rmSync(path.join(folder.backups, old), { recursive: true, force: true });
   return { day, made: true };
 }
 /* Puts the copy of `day` back, or 'before' for what was there before the last restore.
