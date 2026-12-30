@@ -1,0 +1,14 @@
+// What every screen must pass: text that can be read, targets that can be tapped, nothing
+// that scrolls sideways. Runs in the page; returns what is wrong.
+module.exports = p => p.evaluate(() => {
+    const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgba = c => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data]; };
+    const lum = v => { const [r, g, b] = v.slice(0, 3).map(n => { n /= 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return r * .2126 + g * .7152 + b * .0722; };
+    const bg = e => { for (; e; e = e.parentElement) { const v = rgba(getComputedStyle(e).backgroundColor); if (v[3] > 250) return v; } return rgba(getComputedStyle(document.body).backgroundColor); };
+    const root = [...document.querySelectorAll('dialog[open]')].at(-1) || document.querySelector('.pantry-edit-backdrop:not(.hidden) > *, .add-pop:not([hidden])') || document.body, bad = [];
+    const seen = e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).clipPath === 'none' && !e.closest('[inert], .hb-sr, .sr-only'); };
+    for (const e of root.querySelectorAll('*')) { if (!seen(e) || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || e.closest(':disabled, [aria-disabled=true], .is-future')) continue; const cs = getComputedStyle(e), b = bg(e), f = rgba(cs.color), a = f[3] / 255, l1 = lum(f.map((v, i) => v * a + b[i] * (1 - a))), l2 = lum(b), r = (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05); if (r < 4.45) bad.push(`contrast ${r.toFixed(2)} ${e.className || e.tagName} "${e.textContent.trim().slice(0, 20)}"`); if (parseFloat(cs.fontSize) < 13) bad.push(`small text ${cs.fontSize} ${e.className} "${e.textContent.trim().slice(0, 20)}"`); }
+    for (const e of root.querySelectorAll('button, a, summary, select, input:not([type=checkbox], [type=radio], [type=hidden], [type=file])')) { if (!seen(e)) continue; const r = e.getBoundingClientRect(), after = getComputedStyle(e, '::after'), grow = after.content !== 'none' && after.position === 'absolute' ? 8 : 0, wide = innerWidth < 300 ? 24 : 43.5; /* zoomed: WCAG 2.2's own minimum */ if (r.height + grow < 43.5 || r.width + grow < wide) bad.push(`target ${Math.round(r.width)}x${Math.round(r.height)} ${e.className || e.id} "${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 20)}"`); }
+    if (document.documentElement.scrollWidth > innerWidth) bad.push('the page scrolls sideways');
+    for (const s of root.querySelectorAll('.routine-sheet-body, .pc-body, .routine-dialog, .pantry-edit-sheet')) if (s.scrollWidth > s.clientWidth + 1) bad.push(`${s.className} scrolls sideways`);
+    return [...new Set(bad)];
+  });
