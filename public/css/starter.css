@@ -1,0 +1,72 @@
+/* What the starter adds to the look: the sky on the weather card, the walks circle, the
+   recipe form, and Today with one adult. */
+
+/* ---------- the sky, drawn instead of photographed ---------- */
+body.tiles .weather-card { display: none; position: relative; overflow: hidden; border: 0; background: linear-gradient(180deg, var(--sky-top, var(--soft)), var(--sky-low, var(--soft))); }
+body.tiles.is-weather-open .weather-card { display: block; margin-bottom: 12px; background: linear-gradient(180deg, var(--sky-top, var(--soft)), var(--sky-low, var(--soft))); }
+.weather-card::before { content: ""; position: absolute; top: -34px; right: -26px; width: 132px; height: 132px; border-radius: 50%; background: var(--sky-disc, transparent); pointer-events: none; }
+.weather-card::after { content: ""; position: absolute; inset: 0; background: var(--sky-marks, none); pointer-events: none; }
+.weather-card > * { position: relative; z-index: 1; }
+.weather-card[data-sky="clear"] { --sky-top: #d6e6fb; --sky-low: #f4efe0; --sky-disc: #ffd984; }
+.weather-card[data-sky="cloud"] { --sky-top: #dfe3f1; --sky-low: #f0eff4; --sky-disc: #ffffff88; }
+.weather-card[data-sky="wind"] { --sky-top: #d9e6ea; --sky-low: #eef2f0; --sky-marks: repeating-linear-gradient(176deg, transparent 0 26px, #ffffff66 26px 29px); }
+.weather-card[data-sky="rain"], .weather-card[data-sky="storm"] { --sky-top: #cfd9ea; --sky-low: #e6ebf2; --sky-marks: repeating-linear-gradient(104deg, transparent 0 17px, #ffffff70 17px 19px); }
+.weather-card[data-sky="snow"] { --sky-top: #dde6f3; --sky-low: #f7f9fc; --sky-marks: radial-gradient(circle, #ffffff 2px, transparent 2.5px) 0 0 / 26px 26px; }
+.weather-card[data-sky="fog"] { --sky-top: #e3e4ea; --sky-low: #f0f0f2; --sky-marks: linear-gradient(180deg, transparent 20%, #ffffff66 45%, transparent 70%); }
+.weather-card[data-sky="night"] { --sky-top: #d3d5ee; --sky-low: #e9e8f5; --sky-disc: #fffdf2; }
+body.dark .weather-card { --sky-top: #232850; --sky-low: #1c2044; --sky-disc: transparent; --sky-marks: none; }
+body.dark .weather-card[data-sky="clear"] { --sky-top: #24406b; --sky-low: #20294f; --sky-disc: #8a6b2055; }
+body.dark .weather-card:is([data-sky="rain"], [data-sky="storm"]) { --sky-marks: repeating-linear-gradient(104deg, transparent 0 17px, #ffffff0f 17px 19px); }
+body.dark .weather-card[data-sky="snow"] { --sky-marks: radial-gradient(circle, #ffffff26 2px, transparent 2.5px) 0 0 / 26px 26px; }
+body.dark .weather-card[data-sky="night"] { --sky-disc: #fff6d81f; }
+.weather-credit { font-size: 13px; color: var(--ink-muted); }
+.weather-credit:empty { display: none; }
+
+/* ---------- water, supplements and walks ---------- */
+.pt-walks { font-size: 20px; }
+.pt-person.has-three { grid-template-columns: repeat(3, auto); gap: 0 8px; --c: clamp(44px, 11.5vw, 50px); }
+body.tiles .hb-layout:has(.has-three) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+/* One adult: the tile has room for bigger circles, side by side. */
+.hb-water:has(> .pt-person:only-child) { justify-content: center; }
+.hb-water > .pt-person:only-child { flex: 0 1 auto; flex-wrap: wrap; justify-content: center; }
+.hb-water > .pt-person:only-child:not(.has-supp) .pt-name { flex: 0 0 auto; width: 100%; text-align: center; }
+.hb-water > .pt-person:only-child:not(.has-supp) .pt-ring { --c: 104px; flex: 0 0 104px; width: 104px; height: 104px; font-size: 26px; }
+.hb-water > .pt-person:only-child:not(.has-supp) .pt-ring svg { width: 98px; height: 98px; }
+/* Nothing to follow: dinner has the row to itself. */
+body.tiles .hb-layout.no-water .hb-dinner { grid-column: 1 / -1; }
+
+/* A message with Undo waits under the Add menu while that is open. */
+body:has(.add-fab-wrap.is-open) :is(.hb-undo, .home-toast) { z-index: 1; }
+
+/* ---------- no calendar yet ---------- */
+a.up-next { text-decoration: none; }
+a.up-next > i { margin-left: auto; color: inherit; }
+
+/* ---------- the recipe form ---------- */
+.recipe-edit form { display: flex; flex-direction: column; min-height: 0; max-height: inherit; }
+.recipe-edit .routine-sheet-body { display: grid; gap: 16px; align-content: start; overflow-y: auto; }
+.re-field { display: grid; gap: 6px; min-width: 0; font-size: 16px; }
+.re-field > span, .re-group legend, .re-check span { font-size: 16px; font-weight: var(--weight-medium); }
+.re-field small { font-size: 14px; color: var(--ink-muted); }
+.recipe-edit .home-input { width: 100%; min-height: 50px; font-size: 17px; }
+.recipe-edit textarea.home-input { padding-block: 12px; line-height: 1.5; resize: vertical; }
+.re-group { display: flex; flex-wrap: wrap; gap: 0 18px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.re-group legend { float: left; width: 100%; padding: 0; }
+.re-check { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; }
+.re-check input { width: 22px; height: 22px; accent-color: var(--green); }
+.re-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.re-more > summary { display: flex; align-items: center; min-height: 48px; font-size: 16px; font-weight: var(--weight-medium); color: var(--green); cursor: pointer; }
+.re-more[open] { display: grid; gap: 14px; }
+.re-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.re-foot button { min-height: 50px; padding-inline: 22px; font-size: 17px; }
+.rp-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 18px; }
+
+/* ---------- the smallest phones ---------- */
+@media (max-width: 350px) {
+  body.rooms .nav-button { padding-inline: 0; letter-spacing: -.02em; }
+  body.rooms .nav-button span { white-space: nowrap; }
+  .pt-name { min-width: 48px; }
+}
+
+/* Long names wrap from the left. */
+.pt-col-name { text-align: left; }

@@ -1,0 +1,87 @@
+/* The colours, by day and by night. The two people's colours come from Settings (household.js). */
+.hb-weather-open, .hb-dinner, .food-today { display: none; }
+body.rooms {
+  --bg: #fbfaf7; --surface: #ffffff; --surface-sunken: #ecebf5; --pick: #ffffff; --ink: #1b1d3a; --ink-muted: #54587f; --ink-faint: #5f6389;
+  --line: #e2e1ea; --line-strong: #7b80a9; --green: #3f43b5; --green-strong: #31349a; --green-tint: #e3e4fb; --soft: #ecebf5; --on-accent: #ffffff;
+  --hero: #3f43b5; --on-hero: #ffffff; --fab: #ffcb3d; --on-fab: #1b1d3a; --warn: #b43824; --amber: #b43824; --amber-tint: #fde4df; --danger: #b3261e;
+  --danger-tint: #fde4df; --person-both: #5b64a8; --water: #176db6; --water-track: #d0e3f6; --supp: #3f43b5; --sky: #4d5594; --sky-tint: #ecebf5;
+  --routine-blue: var(--water); --routine-green: var(--supp); --press-wash: rgba(27, 29, 58, .06); --scrim: rgba(27, 29, 58, .45);
+  --skeleton: rgba(27, 29, 58, .07); --e1: 0 1px 3px rgba(27, 29, 58, .08); --e2: 0 8px 28px rgba(27, 29, 58, .16); --shadow-panel: none;
+  --shadow-float: 0 12px 32px rgba(27, 29, 58, .22);
+}
+body.dark.rooms {
+  --bg: #12142b; --surface: #1f2345; --surface-sunken: #191c39; --pick: #3d447c; --ink: #f1f2ff; --ink-muted: #adb3d9; --ink-faint: #9ba1ca;
+  --line: #2f3563; --line-strong: #767db3; --green: #ffd166; --green-strong: #ffe09a; --green-tint: #353b6e; --soft: #262b54; --on-accent: #2b2100;
+  --hero: #3d44ad; --on-hero: #ffffff; --fab: #ffd166; --on-fab: #2b2100; --warn: #ff9f8e; --amber: #ff9f8e; --amber-tint: #45273a; --danger: #ffaca0;
+  --danger-tint: #45273a; --person-both: #b9c0f5; --water: #68c9ff; --water-track: #243b65; --supp: #ffd166; --sky: #b9c0f5; --sky-tint: #2a2f58;
+  --routine-blue: var(--water); --routine-green: var(--supp); --press-wash: rgba(200, 208, 255, .08); --scrim: rgba(4, 5, 16, .65);
+  --skeleton: rgba(200, 208, 255, .09); --e1: 0 1px 3px rgba(4, 5, 16, .3); --e2: 0 8px 28px rgba(4, 5, 16, .5); --shadow-panel: none;
+  --shadow-float: 0 12px 32px rgba(4, 5, 16, .55);
+}
+body.dark.rooms #app-header, body.dark.rooms .bottom-nav, body.rooms #app-header, body.rooms .bottom-nav { background: var(--bg); }
+body.tiles[data-tab="today"] #app-header { border-bottom-color: transparent; padding: max(var(--space-2), env(safe-area-inset-top)) 0 0; }
+body.tiles[data-tab="today"] .app-header-title-row { align-items: center; flex-wrap: wrap; }
+body.tiles[data-tab="today"] #app-header-title { font-size: 34px; }
+body.tiles[data-tab="today"] .app-header-sub { font-size: 16px; }
+body.tiles .hb-top :is(.hb-clock, .hb-weather) { display: none; }
+body.tiles .hb-weather-open {
+  display: inline-flex; align-items: center; gap: 7px; min-height: var(--control-h); margin-right: -10px; padding: 0 10px; border-radius: var(--r-pill);
+  color: var(--ink-muted); font-size: 16px; font-variant-numeric: tabular-nums;
+}
+body.tiles .hb-weather-open:active { background: var(--press-wash); }
+body.tiles .hb-weather-open[aria-expanded="true"] { background: var(--soft); color: var(--ink); }
+body.tiles[data-tab="today"] #app-main { padding-top: var(--space-3); }
+body.tiles[data-tab="today"] #app-main.home-scroll-clearance { padding-bottom: calc(var(--nav-h) + var(--space-4) + env(safe-area-inset-bottom, 0px)); }
+body.tiles .hb-layout { gap: 16px; }
+body.tiles .hb-cal { order: 1; }
+body.tiles .hb-todo { order: 2; }
+body.tiles .hb-dinner { order: 3; display: block; }
+body.tiles #home-board .hb-panel { padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+body.is-weather-open.tiles #tab-today { display: flex; flex-direction: column; }
+body.is-weather-open.tiles #tab-today.hidden { display: none; }
+body.is-weather-open.tiles #tab-today > * { margin-top: 0; }
+body.tiles :is(.hb-todo, .hb-dinner) h2 { font-family: var(--font-display); font-size: 22px; font-weight: var(--weight-medium); letter-spacing: -.01em; line-height: 1.2; }
+body.tiles :is(.hb-todo, .hb-dinner) .hb-head { align-items: center; margin-bottom: 0; }
+body.tiles .hb-todo .top3-manage, body.tiles .hb-headlink {
+  min-height: var(--tap); margin-right: -10px; padding: 0 10px; border-radius: var(--r-pill); background: none; color: var(--green); font-size: 15px;
+  font-weight: var(--weight-medium); font-variant-numeric: tabular-nums;
+}
+body.tiles .hb-todo .top3-manage:active, body.tiles .hb-headlink:active { background: var(--press-wash); }
+body.tiles .hb-todo .top3-manage i { display: none; }
+body.tiles .cal-agenda.is-upnext { border-bottom: 0; padding-bottom: 0; }
+body.tiles .up-next {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 16px; width: 100%; min-height: 84px;
+  padding: 14px 14px 14px 18px; border-radius: var(--r-panel); background: var(--soft); color: var(--ink); text-align: left;
+  transition: transform 140ms var(--ease);
+}
+body.tiles .up-next, body.tiles .hb-weather-open, body.tiles .hb-headlink { -webkit-tap-highlight-color: transparent; }
+body.tiles .up-next:active { transform: scale(.985); }
+body.tiles .up-next-time { font-family: var(--font-display); font-size: 30px; font-weight: var(--weight-medium); line-height: 1; letter-spacing: -.02em; }
+body.tiles .up-next-time.is-word { font-size: 21px; letter-spacing: -.01em; }
+body.tiles .up-next-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body.tiles .up-next-title {
+  font-size: 17px; font-weight: var(--weight-medium); line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3; overflow: hidden;
+}
+body.tiles .up-next-sub { font-size: 14px; line-height: 1.35; color: var(--ink-muted); overflow-wrap: anywhere; }
+body.tiles .up-next > i { font-size: 13px; color: var(--ink-muted); }
+body.tiles .cal-agenda.is-upnext .hb-alert { padding: 0 0 8px; }
+body.rooms .hb-cal-sheet .cal-month { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); }
+body.rooms .hb-cal-sheet .cal-month .cal-head h2 { font-size: 17px; }
+body.rooms .hb-cal-sheet .cal-month .cal-day { min-width: 0; }
+body.rooms .cal-place { font-size: 14px; color: var(--ink-muted); overflow-wrap: anywhere; }
+body.tiles #top3-people { gap: 6px; }
+body.tiles #top3-people .top3-tick::before { background: transparent; }
+body.tiles #top3-people .hb-habit-tick::before { background: conic-gradient(var(--green) calc(var(--p, 0) * 1%), transparent 0); }
+body.tiles #top3-people .top3-tick.is-done::before { background: var(--green); }
+body.tiles #top3-people .top3-empty { padding: 10px 0; background: none; text-align: left; }
+body.rooms .food-today { display: flex; flex-direction: column; gap: 12px; }
+body.rooms .food-today .section-title { font-size: 18px; font-weight: var(--weight-heading); letter-spacing: -.25px; text-transform: none; font-family: var(--font-ui); color: var(--ink); }
+body.rooms .food-today .section-title i { color: var(--green); }
+@media (prefers-reduced-motion: reduce) {
+  body.tiles .up-next { transition: none; }
+}
+@media (prefers-contrast: more) {
+  body.rooms:not(.dark) { --ink-muted: #34375c; --line: #767ba5; }
+  body.dark.rooms { --ink-muted: #d5d9f5; --line: #767db3; }
+}

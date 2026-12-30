@@ -1,0 +1,61 @@
+/* The to-do window and its form, and the round tick. */
+.top3-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.top3-people { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 641px) {
+  .top3-people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+.top3-person { min-width: 0; }
+.top3-title { font-size: var(--text-item); font-weight: var(--weight-medium); color: var(--ink); line-height: var(--lh-heading); overflow-wrap: anywhere; }
+.top3-tick {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--control-h); height: var(--control-h);
+  flex: 0 0 var(--control-h); border: 0; border-radius: var(--r-pill); background: transparent; color: transparent;
+  -webkit-tap-highlight-color: transparent; transition: transform var(--press);
+}
+.top3-tick::before {
+  content: ""; position: absolute; inset: 9px; border: 2px solid var(--line-strong); border-radius: var(--r-pill); background: var(--surface);
+  transition: background-color var(--press), border-color var(--press);
+}
+.top3-tick i { position: relative; font-size: 14px; }
+.top3-tick:active { transform: scale(.97); }
+.top3-tick[disabled] { cursor: progress; }
+.hb-habit-tick::before { background: conic-gradient(var(--green) calc(var(--p, 0) * 1%), var(--surface) 0); }
+.top3-tick.is-done { width: var(--control-h); height: var(--control-h); flex: 0 0 var(--control-h); color: var(--on-accent); }
+.top3-tick.is-done::before { background: var(--green); border-color: var(--green); }
+.top3-tick.is-small { width: 30px; height: 30px; flex-basis: 30px; }
+.top3-tick.is-small::before { inset: 3px; }
+.top3-tick.is-small i { font-size: 11px; }
+.top3-person { container: top3-person / inline-size; }
+.top3-empty { margin: 0; padding: 14px 16px; border-radius: var(--r-md); background: var(--soft); color: var(--ink-muted); font-size: var(--text-body); }
+.top3-empty.is-all { text-align: center; }
+.top3-error-block { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.top3-loading { margin: 0; padding: 10px 0; }
+.top3-dialog { width: min(560px, calc(100vw - 24px)); }
+.top3-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.top3-dialog-head h2 { margin: 0; }
+.top3-done { margin-top: 14px; }
+.top3-done summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; color: var(--ink-muted); font-weight: var(--weight-bold); }
+.top3-form label { display: block; margin: 12px 0; font-weight: var(--weight-bold); }
+.top3-form fieldset { border: 0; padding: 0; margin: 12px 0; }
+.top3-form legend { font-weight: var(--weight-bold); margin-bottom: 6px; }
+.top3-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.top3-form label.top3-chip { position: relative; margin: 0; font-weight: var(--weight-medium); }
+.top3-dialog .top3-chip input[type=radio] { position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.top3-chip span {
+  display: inline-flex; align-items: center; min-height: var(--control-h); padding: 0 18px; border-radius: var(--r-pill); background: var(--soft);
+  color: var(--ink); cursor: pointer; transition: background-color var(--press), color var(--press);
+}
+.top3-chip input:checked + span { background: var(--green); color: var(--on-accent); }
+.top3-chip input:focus-visible + span { outline: 3px solid var(--green); outline-offset: 2px; }
+.top3-hint { margin: 4px 0 0; }
+.top3-error { margin: 8px 0 0; min-height: 1px; color: var(--danger); font-weight: var(--weight-bold); }
+.top3-error:empty { display: none; }
+.top3-form-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.top3-wide { width: 100%; margin-top: 8px; }
+.top3-delete {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: var(--control-h); margin-top: 8px; border: 0;
+  border-radius: var(--r-pill); background: none; color: var(--danger); font-weight: var(--weight-medium);
+}
+.top3-delete:active { background: var(--danger-tint); }
+@media (prefers-reduced-motion: reduce) {
+  .top3-tick, .top3-tick::before, .top3-chip span { transition: none; }
+}

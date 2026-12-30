@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Home OS</title>
+    <meta name="theme-color" content="#fbfaf7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Home OS">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg?v=__RELEASE__">
+    <link rel="icon" href="/icons/icon-32.png?v=__RELEASE__" sizes="32x32">
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180.png?v=__RELEASE__">
+    <link rel="stylesheet" href="/assets/vendor/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/assets/vendor/fonts/fonts.css">
+    <!-- The order matters: later files adjust earlier ones. AGENTS.md says what is where. -->
+    <link rel="stylesheet" href="/css/base.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/person.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/board.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/todo.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/calendar.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/add.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/meals.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/recipe.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/theme.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/today.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/rooms.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/week.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/wide.css?v=__RELEASE__">
+    <link rel="stylesheet" href="/css/starter.css?v=__RELEASE__">
+    <style>/*__PEOPLE__*/</style>
+    <script>/*__SETTINGS__*/</script>
+    <script src="/household.js?v=__RELEASE__"></script>
+</head>
+<body class="flex flex-col min-h-screen pb-20 rooms tiles">
+    <script>try{if(localStorage.getItem('home-kiosk')==='1')document.body.classList.add('is-kiosk');var t=localStorage.getItem('home-theme')||Household.theme;if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.body.classList.add('dark');document.querySelector('meta[name=theme-color]').content='#12142b';}}catch(e){}</script>
+
+    <button class="skip-sections" type="button" onclick="document.querySelector('#bottom-nav .is-active').focus()">Skip to sections</button>
+    <header id="app-header" class="sticky top-0 z-50">
+        <div class="app-header-title-row">
+            <div class="app-header-titles">
+                <h1 id="app-header-title" tabindex="-1" class="page-title text-ink">Today</h1>
+                <span class="phone-day" id="phone-day" aria-hidden="true"></span>
+                <span id="wall-date" class="wall-date"></span>
+                <span id="pantry-count-label" class="app-header-sub hidden" data-header-sub="pantry"></span>
+                <span id="shopping-progress-label" class="app-header-sub hidden" data-header-sub="shopping"></span>
+            </div>
+            <div class="app-header-actions">
+                <!-- Shown only while saving, after a save, or when a save failed. -->
+                <div id="sync-indicator" class="sync-indicator" aria-live="polite" data-sync="idle">
+                    <span class="sync-dot"></span>
+                    <span>Saved</span>
+                </div>
+                <div class="header-action-group header-clock"><div class="hb-top" id="hb-top"></div></div>
+                <div class="header-action-group hidden" data-header-actions="food">
+                    <button type="button" id="recipe-add" class="soft-button" onclick="RecipeEdit.open(null)" aria-haspopup="dialog"><i class="fa-solid fa-plus" aria-hidden="true"></i> <span>Add recipe</span></button>
+                </div>
+                <div class="hb-apps-wrap" id="hb-apps-wrap" data-apps-scope="today"></div>
+            </div>
+        </div>
+    </header>
+
+    <div id="recipe-delete-modal" class="recipe-delete-modal" onclick="if(event.target===this) closeRecipeDeletePopup()" aria-hidden="true">
+        <div class="recipe-delete-modal-card" role="alertdialog" aria-describedby="recipe-delete-modal-copy" aria-modal="true" aria-labelledby="recipe-delete-modal-title">
+            <h2 id="recipe-delete-modal-title" class="recipe-delete-modal-title">Delete this recipe?</h2>
+            <p id="recipe-delete-modal-copy" class="muted-copy mt-2"></p>
+            <div class="recipe-delete-modal-actions">
+                <button type="button" onclick="closeRecipeDeletePopup()" class="recipe-delete-cancel">Cancel</button>
+                <button id="recipe-delete-confirm" type="button" onclick="confirmRecipeDelete()" class="recipe-delete-confirm">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <main id="app-main" class="flex-1 p-4 max-w-md mx-auto w-full overflow-y-auto home-scroll-clearance">
+        <div id="planner-status" hidden>
+            <span role="status"></span>
+            <button type="button" class="soft-button" onclick="retryLists()">Try again</button>
+        </div>
+
+        <!-- Today -->
+        <div id="tab-today" class="tab-content space-y-4">
+            <!-- Opened by the weather in the header. -->
+            <section class="card-default weather-card" aria-label="Weather">
+                <button type="button" id="weather-toggle" class="weather-strip" onclick="toggleWeatherCard()" aria-expanded="false" aria-controls="weather-status">
+                    <span id="today-weather-condition" class="weather-condition"></span>
+                    <span class="weather-strip-main">
+                        <span id="today-weather-temp" class="weather-temp">--°</span>
+                        <span id="today-weather-meta" class="weather-location">Loading weather…</span>
+                    </span>
+                </button>
+                <button type="button" id="weather-retry" class="weather-retry" onclick="fetchWeatherSummary()" hidden><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> <span>Try again</span></button>
+                <div id="weather-status" class="weather-status">
+                    <div class="weather-metric-row">
+                        <div class="weather-metric"><span class="weather-metric-icon"><i class="fa-solid fa-cloud-rain" aria-hidden="true"></i></span><div class="weather-metric-label">Rain</div><div id="today-rain-value" class="weather-metric-value">--</div></div>
+                        <div class="weather-metric"><span class="weather-metric-icon"><i class="fa-solid fa-wind" aria-hidden="true"></i></span><div class="weather-metric-label">Wind</div><div id="today-wind-value" class="weather-metric-value">--</div></div>
+                        <div class="weather-metric" id="weather-pollen" hidden><span class="weather-metric-icon"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span><div class="weather-metric-label">Pollen</div><div id="today-pollen-count" class="weather-metric-value">--</div><div id="today-pollen-note" class="weather-metric-note" hidden></div></div>
+                    </div>
+                    <div id="today-hourly-weather" class="weather-hourly-strip" aria-label="The next hours"></div>
+                    <p id="weather-credit" class="weather-credit"></p>
+                </div>
+            </section>
+            <section id="home-board" class="hb" aria-label="Today">
+                <div class="hb-layout">
+                    <div class="hb-col hb-col-a">
+                        <section class="hb-panel hb-cal"></section>
+                    </div>
+                    <div class="hb-col hb-col-b">
+                        <section class="hb-dinner" aria-labelledby="hb-dinner-title">
+                            <div class="hb-head"><h2 id="hb-dinner-title">Dinner</h2></div>
+                            <div id="hb-dinner-body"></div>
+                        </section>
+                        <section class="hb-water" id="hb-water" aria-label="Water"></section>
+                        <section id="top3-card" class="hb-panel hb-todo top3-card" aria-labelledby="top3-title">
+                            <div class="hb-head top3-head">
+                                <h2 id="top3-title">To do</h2>
+                                <button type="button" id="top3-manage" class="soft-button top3-manage" aria-haspopup="dialog" aria-label="All to-dos"><span>All</span></button>
+                            </div>
+                            <div id="hb-routine-alert" class="hb-routine-alert"></div>
+                            <div id="top3-people" class="top3-people" aria-live="polite"><p class="meta-copy top3-loading">Loading…</p></div>
+                        </section>
+                    </div>
+                </div>
+            </section>
+            <div id="hb-undo" class="hb-undo" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <!-- Meals -->
+        <div id="tab-food" class="tab-content hidden space-y-4">
+            <div id="meals-view" class="meals-view" role="group" aria-label="Show">
+                <button type="button" data-view="week" aria-pressed="true">This week</button>
+                <button type="button" data-view="all" aria-pressed="false">All recipes</button>
+            </div>
+            <div id="meals-week" class="meals-week-body">
+                <div id="meals-week-list"><p class="meta-copy">Loading the week…</p></div>
+                <div id="food-today" class="food-today">
+                    <section class="card-default ideas-card p-4 space-y-3" aria-labelledby="ideas-title">
+                        <div class="flex items-center justify-between gap-3">
+                            <h2 id="ideas-title" class="section-title">Ideas for today</h2>
+                            <button type="button" onclick="refreshDailyRecipeIdeas(true)" class="soft-button" aria-label="Other ideas"><i class="fa-solid fa-shuffle" aria-hidden="true"></i> <span>Refresh</span></button>
+                        </div>
+                        <div id="today-recipe-ideas" class="space-y-2"><p class="meta-copy py-2">Looking for ideas…</p></div>
+                    </section>
+                </div>
+            </div>
+            <div id="meals-all" hidden>
+                <div class="control-tray">
+                    <div class="find-or-add">
+                        <i class="fa-solid fa-magnifying-glass find-or-add-icon" aria-hidden="true"></i>
+                        <input id="recipe-db-search" type="search" placeholder="Search recipes…" aria-label="Search recipes" oninput="handleRecipeDbSearch(this.value)" class="home-input find-or-add-input" autocomplete="off">
+                        <button type="button" id="recipe-filter-toggle" class="recipe-filter-toggle" onclick="toggleRecipeFilters()" aria-expanded="false" aria-controls="recipe-filter-row" aria-label="Filters"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span></span></button>
+                    </div>
+                    <div id="recipe-filter-row" class="recipe-filter-row">
+                        <button type="button" id="meal-filter-veg" onclick="toggleMealPref('veg')" class="recipe-chip" aria-pressed="false">Vegetarian</button>
+                        <button type="button" id="meal-filter-fast" onclick="toggleMealPref('fast')" class="recipe-chip" aria-pressed="false">Quick</button>
+                        <button type="button" id="meal-filter-highProtein" onclick="toggleMealPref('highProtein')" class="recipe-chip" aria-pressed="false" hidden>High protein</button>
+                        <button type="button" id="meal-filter-cookable" onclick="toggleMealPref('cookable')" class="recipe-chip" aria-pressed="false">Cookable now</button>
+                    </div>
+                </div>
+                <div id="recipe-db-results" class="space-y-2"><p class="meta-copy py-2">Loading recipes…</p></div>
+                <div id="recipe-db-pagination" class="recipe-pagination hidden"></div>
+            </div>
+        </div>
+
+        <!-- Pantry -->
+        <div id="tab-pantry" class="tab-content hidden space-y-4">
+            <div class="control-tray">
+                <div class="find-or-add">
+                    <i class="fa-solid fa-magnifying-glass find-or-add-icon" aria-hidden="true"></i>
+                    <input id="pantry-search-input" type="search" placeholder="Search or add to pantry…" aria-label="Search the pantry, or add to it" oninput="handlePantrySearch(this.value)" onkeydown="handlePantrySearchKeydown(event)" class="home-input find-or-add-input" autocomplete="off">
+                    <button type="button" class="find-or-add-submit" onclick="addPantryItemFromQuery()" aria-label="Add to pantry"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                </div>
+            </div>
+            <div id="pantry-list-container" class="space-y-3"></div>
+        </div>
+
+        <!-- Shopping -->
+        <div id="tab-shopping" class="tab-content hidden space-y-4">
+            <form onsubmit="addShoppingItem(event)" class="control-tray">
+                <div class="find-or-add">
+                    <i class="fa-solid fa-magnifying-glass find-or-add-icon" aria-hidden="true"></i>
+                    <input id="shop-input-name" type="search" placeholder="Search or add to the list…" aria-label="Search the shopping list, or add to it" oninput="handleShoppingSearch(this.value)" class="home-input find-or-add-input" autocomplete="off">
+                    <button type="submit" class="find-or-add-submit" aria-label="Add to the list"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+                </div>
+            </form>
+            <p id="shopping-offline" class="shopping-offline" role="status" hidden><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i><span></span></p>
+            <div id="shopping-list-container" class="space-y-1"></div>
+        </div>
+    </main>
+
+    <div id="pantry-edit-backdrop" class="pantry-edit-backdrop hidden" onclick="closePantryEditSheet(event)">
+        <form id="pantry-edit-sheet" role="dialog" aria-modal="true" aria-labelledby="pantry-edit-title" class="pantry-edit-sheet space-y-4" onsubmit="savePantryEdit(event)" onclick="event.stopPropagation()">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="today-eyebrow">Edit pantry item</p>
+                    <h3 id="pantry-edit-title" class="sheet-title text-ink">Pantry item</h3>
+                </div>
+                <button type="button" onclick="closePantryEditSheet()" class="icon-button" aria-label="Close pantry editor"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            <input type="hidden" id="pantry-edit-id">
+            <input type="hidden" id="pantry-edit-category" value="auto">
+            <label class="space-y-1 block">
+                <span class="meta-copy font-black">Name</span>
+                <input id="pantry-edit-name" type="text" required maxlength="120" class="home-input w-full" autocomplete="off" oninput="renderPantryEditCategoryGrid()">
+            </label>
+            <label class="space-y-1 block">
+                <span class="meta-copy font-black">How much (optional)</span>
+                <input id="pantry-edit-quantity" type="text" maxlength="40" class="home-input w-full" autocomplete="off">
+            </label>
+            <div class="space-y-2">
+                <div class="flex items-center justify-between gap-3">
+                    <span class="meta-copy font-black">Category</span>
+                    <span id="pantry-edit-auto-label" class="meta-copy"></span>
+                </div>
+                <div id="pantry-edit-category-grid" class="pantry-edit-category-grid"></div>
+            </div>
+            <p id="pantry-edit-error" class="sheet-error" role="alert"></p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="closePantryEditSheet()" class="soft-button">Cancel</button>
+                <button type="submit" class="primary-button"><i class="fa-solid fa-check" aria-hidden="true"></i> Save</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="plan-sheet-backdrop" class="pantry-edit-backdrop hidden" onclick="closePlanSheet(event)">
+        <div id="plan-sheet" class="pantry-edit-sheet plan-sheet space-y-4" role="dialog" aria-modal="true" aria-labelledby="plan-sheet-title" onclick="event.stopPropagation()">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="today-eyebrow">Add to meal plan</p>
+                    <h3 id="plan-sheet-title" class="sheet-title text-ink truncate">Recipe</h3>
+                </div>
+                <button type="button" onclick="closePlanSheet()" class="icon-button" aria-label="Close meal planner"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            <div class="space-y-2">
+                <span class="meta-copy font-black">Which day?</span>
+                <div id="plan-sheet-days" class="plan-chip-row" role="radiogroup" aria-label="Day"></div>
+            </div>
+            <div class="space-y-2">
+                <span class="meta-copy font-black">Which meal?</span>
+                <div id="plan-sheet-meals" class="plan-chip-row" role="radiogroup" aria-label="Meal"></div>
+            </div>
+            <p id="plan-sheet-replaces" class="plan-replaces hidden"></p>
+            <p id="plan-sheet-error" class="sheet-error" role="alert"></p>
+            <div class="grid grid-cols-1 gap-2 pt-1">
+                <button id="plan-sheet-confirm" type="button" onclick="confirmPlanSheet()" class="primary-button"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> <span id="plan-sheet-confirm-label">Plan it</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="add-fab-wrap" class="add-fab-wrap">
+        <button type="button" id="add-fab" class="add-fab" aria-label="Add" aria-haspopup="dialog" aria-expanded="false" aria-controls="add-pop"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+        <div id="add-pop" class="add-pop" role="dialog" aria-labelledby="add-pop-title" hidden></div>
+    </div>
+
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Sections">
+        <button type="button" onclick="switchTab('today')" id="btn-tab-today" class="nav-button is-active"><span class="nav-icon"><i class="fa-solid fa-house" aria-hidden="true"></i></span><span>Today</span></button>
+        <button type="button" onclick="switchTab('food')" id="btn-tab-food" class="nav-button"><span class="nav-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span><span>Meals</span></button>
+        <button type="button" onclick="switchTab('pantry')" id="btn-tab-pantry" class="nav-button"><span class="nav-icon"><i class="fa-solid fa-jar" aria-hidden="true"></i></span><span>Pantry</span></button>
+        <button type="button" onclick="switchTab('shopping')" id="btn-tab-shopping" class="nav-button"><span class="nav-icon"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i></span><span>Shopping</span></button>
+    </nav>
+
+    <!-- The shared rules first, then the page, then what draws each part. -->
+    <script src="/mealPlan.js?v=__RELEASE__"></script>
+    <script src="/lastLists.js?v=__RELEASE__"></script>
+    <script src="/app.js?v=__RELEASE__"></script>
+    <script src="/update.js?v=__RELEASE__" data-home-release="__RELEASE__"></script>
+    <script src="/routineWeek.js?v=__RELEASE__"></script>
+    <script src="/habitRules.js?v=__RELEASE__"></script>
+    <script src="/boardRules.js?v=__RELEASE__"></script>
+    <script src="/calendarMonth.js?v=__RELEASE__"></script>
+    <script src="/reminder.js?v=__RELEASE__"></script>
+    <script src="/person.js?v=__RELEASE__"></script>
+    <script src="/dishPlate.js?v=__RELEASE__"></script>
+    <script src="/tiles.js?v=__RELEASE__"></script>
+    <script src="/rooms.js?v=__RELEASE__"></script>
+    <script src="/board.js?v=__RELEASE__"></script>
+    <script src="/calendar.js?v=__RELEASE__"></script>
+    <script src="/quiet.js?v=__RELEASE__"></script>
+    <script src="/meals.js?v=__RELEASE__"></script>
+    <script src="/recipePage.js?v=__RELEASE__"></script>
+    <script src="/recipeEdit.js?v=__RELEASE__"></script>
+    <script src="/todoRules.js?v=__RELEASE__"></script>
+    <script src="/todo.js?v=__RELEASE__"></script>
+    <script src="/addMenu.js?v=__RELEASE__"></script>
+</body>
+</html>

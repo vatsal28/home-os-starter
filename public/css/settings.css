@@ -1,0 +1,62 @@
+/* The setup and the settings page. */
+body.settings { overflow-x: hidden; }
+#settings { max-width: 640px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) var(--gutter) 40px; }
+.st-head { display: grid; gap: 10px; justify-items: start; margin-bottom: 22px; }
+.st-head h1 { font-family: var(--font-display); font-size: 36px; font-weight: var(--weight-heading); letter-spacing: -.02em; line-height: 1.15; }
+.st-head p { font-size: 17px; color: var(--ink-muted); }
+.st-card { display: grid; gap: 16px; margin-bottom: 14px; padding: 22px 20px; border-radius: 26px; background: var(--surface); border: 1px solid var(--line); }
+.st-card h2 { font-family: var(--font-display); font-size: 24px; font-weight: var(--weight-heading); letter-spacing: -.01em; }
+.st-card h3 { font-size: 17px; font-weight: var(--weight-medium); }
+.st-card .meta-copy, .st-field small, .st-list small, .st-help { font-size: 15px; line-height: 1.45; color: var(--ink-muted); }
+.st-card h2 + .meta-copy { margin-top: -10px; }
+.st-field { display: grid; gap: 6px; min-width: 0; }
+.st-field > span, .st-card legend { font-size: 16px; font-weight: var(--weight-medium); }
+.st-card .home-input { width: 100%; min-height: 50px; font-size: 17px; }
+.st-card textarea.home-input { padding-block: 12px; }
+.st-secret { -webkit-text-security: disc; }
+.st-card fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.st-card legend { padding: 0; margin-bottom: 8px; }
+.st-person { display: grid; gap: 14px; }
+.st-person legend { float: left; width: 100%; font-size: 17px; }
+.st-person > .st-field { clear: both; }
+.st-person + .st-person { margin-top: 6px; }
+.st-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.st-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.st-card .soft-button { justify-self: start; min-height: 48px; font-size: 16px; }
+.st-row .soft-button { min-height: 50px; }
+
+/* Choices are pills with the real control inside, so the keyboard and screen readers work. */
+.st-colors, .st-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-choices legend { float: left; width: 100%; }
+.st-color, .st-choice { position: relative; }
+:is(.st-color, .st-choice) input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+:is(.st-color, .st-choice) span { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--line-strong); border-radius: var(--r-pill); font-size: 16px; }
+.st-color i { width: 18px; height: 18px; border-radius: 50%; background: var(--day); }
+body.dark .st-color i { background: var(--night); }
+:is(.st-color, .st-choice) input:checked + span { border-color: var(--green); background: var(--green-tint); font-weight: var(--weight-medium); box-shadow: inset 0 0 0 1px var(--green); }
+:is(.st-color, .st-choice) input:focus-visible + span { outline: 3px solid var(--green); outline-offset: 2px; }
+.st-color input:disabled { cursor: not-allowed; }
+.st-color input:disabled + span { border-style: dashed; color: var(--ink-muted); text-decoration: line-through; }
+
+.st-now { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 16px; }
+.st-now i { color: var(--green); }
+.st-now span { color: var(--ink-muted); }
+.st-places button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 14px; font-size: 16px; text-align: left; }
+.st-places button:hover { background: var(--soft); }
+.st-places button:focus-visible { outline-offset: -3px; }
+.st-places span { color: var(--ink-muted); }
+.st-more > summary { display: flex; align-items: center; min-height: 48px; font-size: 16px; font-weight: var(--weight-medium); color: var(--green); cursor: pointer; }
+.st-more[open] { display: grid; gap: 14px; }
+.st-help { display: grid; gap: 10px; }
+.st-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; border-bottom: 1px solid var(--line); }
+.st-list b { display: block; font-size: 17px; font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.st-ok i { color: var(--green); }
+.st-bad, .st-said.is-bad { color: var(--danger); }
+.st-add { display: grid; gap: 14px; }
+.st-add .primary-button { justify-self: start; min-height: 50px; padding-inline: 22px; font-size: 17px; }
+.st-said { font-size: 16px; }
+.st-said:empty { display: none; }
+.st-foot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; margin: 0 calc(-1 * var(--gutter)); padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.st-foot .st-said { flex: 1 1 200px; }
+.st-foot .primary-button { min-height: 52px; padding-inline: 28px; font-size: 17px; }
+@media (max-width: 360px) { .st-pair { grid-template-columns: minmax(0, 1fr); } .st-card { padding: 20px 16px; } }
