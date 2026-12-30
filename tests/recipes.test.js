@@ -3,10 +3,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { app, folder, home } = require('./home');
+const { app, folder, home, closeLater } = require('./home');
 const { Recipes, readIngredient, writeIngredient } = require('../server/recipes'), { foodKind } = require('../server/foodKind'), seeds = require('../server/seedRecipes');
 const EMPTY = { pantry: [], meals: {} };
-const open = (t, dir = folder(t), extra = {}) => { const r = new Recipes({ file: path.join(dir, 'recipes.sqlite'), seeds, ...extra }); t.after(() => { try { r.close(); } catch { /* closed in the test */ } }); return r; };
+const open = (t, dir = folder(t), extra = {}) => { const r = new Recipes({ file: path.join(dir, 'recipes.sqlite'), seeds, ...extra }); closeLater(t, () => r.close()); return r; };
 
 test('eight recipes on the first day, a mix, and only once', t => {
   const dir = folder(t), r = open(t, dir), all = r.find({ limit: '100' }, EMPTY); assert.equal(all.total, 8); assert.equal(all.recipes.filter(x => x.isVegetarian).length, 5); assert.equal(all.recipes.filter(x => x.kind === 'chicken').length, 3);

@@ -4,13 +4,13 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), net = require('node:net');
 const { spawn } = require('node:child_process');
-const { folder, SETTINGS, PLACES } = require('./home');
+const { folder, SETTINGS, PLACES, closeLater } = require('./home');
 const ROOT = path.join(__dirname, '..');
 const freePort = () => new Promise(done => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => done(port)); }); });
 // Runs a script to its end, or until it prints `until`. Every test has its own HOME.
 function run(t, name, { args = [], home = folder(t), env = {}, until } = {}) {
   const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', path.join(ROOT, 'scripts', `${name}.js`), ...args], { cwd: home, env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, HOME: home, USERPROFILE: home, ...env } });
-  t.after(() => child.kill('SIGKILL'));
+  closeLater(t, () => child.exitCode === null && !child.signalCode && new Promise(done => { child.on('exit', done); child.kill('SIGKILL'); }));
   let out = ''; const end = new Promise(done => child.on('exit', code => done({ code, out: () => out, child, home })));
   return new Promise(done => { const more = d => { out += d; if (until && until.test(out)) done({ code: null, out: () => out, child, home, end }); }; child.stdout.on('data', more); child.stderr.on('data', more); end.then(done); });
 }

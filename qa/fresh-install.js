@@ -22,7 +22,16 @@ const post = async (p, body) => { const r = await fetch(O + p, { method: 'POST',
 async function health(want, ms = 60000) { for (const end = Date.now() + ms; Date.now() < end; await wait(500)) { const up = await get('/api/health').catch(() => null); if (!!up === want) return up; } throw new Error(want ? 'Home OS did not answer' : 'Home OS still answers'); }
 let child; const start = () => { child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'scripts/start.js'], { cwd: FOLDER, stdio: 'inherit' }); return health(true); };
 const stop = async () => { child.kill(); await health(false); };
-const blocks = (text, title, lang) => { const part = text.split(/^## /m).find(p => p.startsWith(title)); return [...part.matchAll(new RegExp(`\`\`\`${lang}\\r?\\n([\\s\\S]+?)\`\`\``, 'g'))].map(m => m[1].replaceAll('FOLDER', FOLDER).replace(/(^|[>="'\s])NODE(?=[\s<"'])/gm, (_, b) => b + process.execPath)); };
+// The fenced blocks of one language under a heading, with the two placeholders filled in.
+function blocks(text, title, lang) {
+  const found = []; let open = null;
+  for (const line of text.split(/^## /m).find(p => p.startsWith(title)).split(/\r?\n/)) {
+    if (!line.startsWith('```')) { open?.lines.push(line); continue; }
+    if (open) { if (open.lang === lang) found.push(open.lines.join('\n') + '\n'); open = null; } else open = { lang: line.slice(3), lines: [] };
+  }
+  assert.ok(found.length, `${title} has no such block`);
+  return found.map(b => b.replaceAll('FOLDER', FOLDER).replace(/(^|[>="'\s])NODE(?=[\s<"'])/gm, (_, before) => before + process.execPath));
+}
 
 (async () => {
   run('git', ['clone', '-q', REPO, FOLDER], { cwd: HOME }); run(npm, ['ci', '--no-audit', '--no-fund']); step('downloaded and installed');

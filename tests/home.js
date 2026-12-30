@@ -13,9 +13,16 @@ const PEOPLE = [{ name: 'Maya', color: 'green' }, { name: 'Theo', color: 'pink' 
 const home = (place = 'dublin', extra = {}) => Household.configure({ people: PEOPLE, place: PLACES[place], calendars: 1, ...extra });
 home();
 
+// What a test opened is closed last first, and its folder goes at the end: Windows doesn't
+// delete a file that is still open, and an app left running keeps the tests from ending.
+const opened = new WeakMap();
+function closeLater(t, close) {
+  if (!opened.has(t)) { const list = []; opened.set(t, list); t.after(async () => { for (const c of list.reverse()) { try { await c(); } catch { /* it was closed in the test */ } } }); }
+  opened.get(t).push(close);
+}
 function folder(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'home-os-test-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  closeLater(t, () => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   return dir;
 }
 const SETTINGS = { people: PEOPLE, place: PLACES.dublin };
@@ -26,8 +33,8 @@ async function app(t, { settings = SETTINGS, ...options } = {}) {
   const a = createApp({ data: options.data || folder(t), port: 0, weather: async () => madeUp(), fetchCalendar: async () => { throw Object.assign(new Error('No calendar in this test.'), { code: 'test' }); }, places: async () => [], push: async () => { throw new Error('A test tried to send a notification'); }, ...options });
   if (settings) { const r = a.settings.save(settings, a.settings.value?.version); if (!r.ok) throw new Error(r.errors[0]); }
   const url = await a.start();
-  t.after(() => a.stop().catch(() => {}));
+  closeLater(t, () => a.stop());
   const api = async (method, where, body, headers = {}) => { const r = await fetch(url + where, { method, redirect: 'manual', headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) }); const text = await r.text(); let json = null; try { json = JSON.parse(text); } catch { /* a page */ } return { status: r.status, headers: r.headers, text, json }; };
   return { ...a, url, api };
 }
-module.exports = { PLACES, PEOPLE, SETTINGS, home, folder, app };
+module.exports = { PLACES, PEOPLE, SETTINGS, home, folder, app, closeLater };
